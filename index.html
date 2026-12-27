@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>星集 FanHub — IN3347 期末高保真原型</title>
+<title>Cocoon — IN3347 期末高保真原型</title>
 <style>
   :root{
     --text-primary:#111111; --text-secondary:#5A5266; --metadata:#6B6577;
@@ -212,7 +212,7 @@ function navHtml(active){
 function toast(msg,ms=2400){app.insertAdjacentHTML("beforeend",`<div class="toast" id="toast">✓ ${msg}</div>`);setTimeout(()=>{const t=$("#toast");if(t)t.remove();},ms);}
 function topbar(){
   return `<div class="topbar">
-    <div class="logo">星集</div>
+    <div class="logo">Cocoon</div>
     <div class="searchbox" onclick="voiceEntry()">搜索帖子、话题</div>
     <div class="mic-btn" onclick="voiceEntry()" title="语音搜索">🎙</div>
   </div>`;
@@ -253,7 +253,7 @@ function blackNotice(){
 /* ---------- screens ---------- */
 function cover(){
   return `<div class="screen cover">
-    <h1>星集 FanHub</h1>
+    <h1>Cocoon</h1>
     <div class="sub">IN3347 Final Individual Project · High-fidelity prototype · Author: 刘宜 (Cathleen Liu) 23084383</div>
     <div class="guide">
       <b>Assessor Guide</b><br><br>
@@ -262,7 +262,7 @@ function cover(){
       <b>T1 — Publish a post (the only creation action for regular fans):</b> Feed 帖子 column → ＋ (floating button) → choose one super-topic → title (format 超话 | 标题, body below) → 发布 → the post appears at the top of the feed. Regular fans cannot create activities or topics — those are admin-privileged (permission model; see report).<br><br>
       <b>T2 — Curate the closed feed &amp; blacklist:</b> the feed shows only posts from followed super-topics, in three columns — 帖子 (free posts, each in exactly one super-topic) / 话题 (official, admin-created, per super-topic) / 活动 (admin-approved, per super-topic). Post menu (···) → 屏蔽该帖 / 屏蔽关键词 / 拉黑用户 / 拉黑关注某超话的用户 / 不感兴趣 / 退关超话 → 我的 → 黑名单管理 → 解除.<br><br>
       <b>Voice (Route A function):</b> the 🎙 button in the feed search bar. States: standby / listening / processing / speaking / clarification / no-results / permission refused / muted. In live testing the voice part was human-operated (Wizard of Oz).<br><br>
-      <b>Private chat:</b> 私聊 tab; permission presets in 我的 → 设置 (same-super-topic only / followers only / strangers blocked).<br><br>
+      <b>Private chat:</b> 私聊 tab; permission presets in 我的 → 设置 (same-super-topic only / followers only / anyone), plus the standing rule: members of a super-topic you blacklisted cannot message you.<br><br>
       <b>Disclosure:</b> all content data is simulated; payment and sign-up lists are static mockups; there is no real backend. Untested: screen-reader compatibility, real-device contrast (see report §13).
     </div>
     <div class="btn-row"><button class="btn primary" onclick="showFeed()">进入原型 →</button></div>
@@ -370,14 +370,14 @@ function showMe(){
 function permLabel(){
   return { "same-topic":"仅关注同一超话的人可私聊",
            "followers":"仅关注我的人可私聊",
-           "strangers-off":"禁止陌生人私聊" }[S.chatPerm];
+           "anyone":"任何人可私聊" }[S.chatPerm];
 }
 function showPerm(){
   app.insertAdjacentHTML("beforeend",`<div class="sheet-bg" onclick="if(event.target===this)this.remove()"><div class="sheet">
     <h3>私聊权限</h3><p>选择谁可以给你发私聊消息；被骚扰可直接拉黑（黑名单管理）。</p>
     <label class="radio"><input type="radio" name="perm" ${S.chatPerm==="same-topic"?"checked":""} onchange="S.chatPerm='same-topic';closeSheet();showMe()">仅关注同一超话的人可私聊<div class="sub">关注的明星有重叠的同好，防陌生骚扰</div></label>
     <label class="radio"><input type="radio" name="perm" ${S.chatPerm==="followers"?"checked":""} onchange="S.chatPerm='followers';closeSheet();showMe()">仅关注我的人可私聊<div class="sub">只有你的粉丝可以发起会话</div></label>
-    <label class="radio"><input type="radio" name="perm" ${S.chatPerm==="strangers-off"?"checked":""} onchange="S.chatPerm='strangers-off';closeSheet();showMe()">禁止陌生人私聊<div class="sub">陌生人无法发起会话，需先同关注一个超话</div></label>
+    <label class="radio"><input type="radio" name="perm" ${S.chatPerm==="anyone"?"checked":""} onchange="S.chatPerm='anyone';closeSheet();showMe()">任何人可私聊<div class="sub">谁都可以发起会话（你拉黑的超话成员除外）</div></label>
     <div class="hint" style="border-top:1px solid var(--border);padding-top:8px">你拉黑的超话，其成员无法给你发消息。</div>
   </div></div>`);
 }
