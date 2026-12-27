@@ -127,7 +127,7 @@
   .chatinput button{width:40px;height:40px;border-radius:20px;border:none;background:var(--primary);color:#fff;cursor:pointer;font-size:14px;}
 
   /* wizard console */
-  .wiz{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;max-width:375px;font-size:12px;color:var(--text-secondary);}
+  .wiz{display:none;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;max-width:375px;font-size:12px;color:var(--text-secondary);}
   .wiz b{color:var(--text-primary);}
   .wiz .btnrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
   .wiz button{font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;}
@@ -254,18 +254,18 @@ function blackNotice(){
 function cover(){
   return `<div class="screen cover">
     <h1>Cocoon</h1>
-    <div class="sub">IN3347 Final Individual Project · High-fidelity prototype · Author: 刘宜 (Cathleen Liu) 23084383</div>
-    <div class="guide">
-      <b>Assessor Guide</b><br><br>
-      <b>Simulated user background:</b> the demo user follows the super-topics 艺人A and BAcp, and has blacklisted ABcp (its members cannot message them).<br><br>
-      <b>Start point:</b> the Feed screen (tap 进入原型 below).<br><br>
-      <b>T1 — Publish a post (the only creation action for regular fans):</b> Feed 帖子 column → ＋ (floating button) → choose one super-topic → title (format 超话 | 标题, body below) → 发布 → the post appears at the top of the feed. Regular fans cannot create activities or topics — those are admin-privileged (permission model; see report).<br><br>
-      <b>T2 — Curate the closed feed &amp; blacklist:</b> the feed shows only posts from followed super-topics, in three columns — 帖子 (free posts, each in exactly one super-topic) / 话题 (official, admin-created, per super-topic) / 活动 (admin-approved, per super-topic). Post menu (···) → 屏蔽该帖 / 屏蔽关键词 / 拉黑用户 / 拉黑关注某超话的用户 / 不感兴趣 / 退关超话 → 我的 → 黑名单管理 → 解除.<br><br>
-      <b>Voice (Route A function):</b> the 🎙 button in the feed search bar. States: standby / listening / processing / speaking / clarification / no-results / permission refused / muted. In live testing the voice part was human-operated (Wizard of Oz).<br><br>
-      <b>Private chat:</b> 私聊 tab; permission presets in 我的 → 设置 (same-super-topic only / followers only / anyone), plus the standing rule: members of a super-topic you blacklisted cannot message you.<br><br>
-      <b>Disclosure:</b> all content data is simulated; payment and sign-up lists are static mockups; there is no real backend. Untested: screen-reader compatibility, real-device contrast (see report §13).
+    <div class="sub">在信息茧房里，交品味一致的朋友。</div>
+    <div class="btn-row"><button class="btn primary" onclick="showFeed()">进入 Cocoon →</button></div>
+    <div class="guide" style="margin-top:16px">
+      <b>评估者指南（Assessor Guide）</b><br><br>
+      起点：信息流（默认页）。模拟用户背景：关注「艺人A」「BAcp」，已拉黑「ABcp」。<br><br>
+      <b>T1 发帖</b>：信息流右下角 ＋ → 选一个超话 → 标题与正文 → 发布（帖子格式：超话 | 标题）。散粉不能创建活动/话题——管理员特权。<br><br>
+      <b>T2 屏蔽与黑名单</b>：帖子右上角 ··· → 屏蔽该帖 / 屏蔽关键词 / 拉黑用户 / 拉黑关注某超话的用户 / 不感兴趣 / 退关超话 → 我的 → 黑名单管理 → 解除。<br><br>
+      <b>语音（Route A）</b>：信息流顶栏 🎙 → 待机 / 聆听 / 处理 / 播报 / 澄清 / 无结果 / 权限拒绝 / 静音。测试中语音由真人按脚本操作（Wizard of Oz，报告附录有操作手册）。<br><br>
+      <b>私聊</b>：私聊 tab；权限见 我的 → 设置（同超话可聊 / 仅关注我可聊 / 任何人可聊；你拉黑的超话成员无法私聊）。<br><br>
+      <b>披露</b>：全部内容为模拟数据；无真实后端；未测试屏幕阅读器与真机对比度（见报告 §13）。
     </div>
-    <div class="btn-row"><button class="btn primary" onclick="showFeed()">进入原型 →</button></div>
+    <div class="hint" style="margin-top:8px">IN3347 Final Individual Project · High-fidelity prototype</div>
   </div>`;
 }
 function showFeed(){
