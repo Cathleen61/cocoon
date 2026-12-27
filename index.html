@@ -531,7 +531,8 @@ function doPost(){
   closeSheet();showFeed();toast("已发布（"+tag+"）");
 }
 function addBl(entry){
-  if(S.blacklist.some(b=>b.kind===entry.kind&&b.label===entry.label)){toast("已在黑名单中");return false;}
+  const dup=S.blacklist.some(b=>(b.kind===entry.kind&&b.label===entry.label)||(b.kind===entry.kind&&b.target===entry.target&&entry.target!==""));
+  if(dup){toast("该对象已在黑名单中，无需重复操作",4000);return false;}
   S.blacklist.push(entry);return true;
 }
 function doBlockPost(title){
