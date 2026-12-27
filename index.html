@@ -532,6 +532,12 @@ function doPost(){
   const tag=window._postTag||S.followed[0];
   const h=$("#post-head")?$("#post-head").value.trim():"", b=$("#post-body")?$("#post-body").value.trim():"";
   if(!h||!b)return;
+  if($("#failnext")&&$("#failnext").checked){
+    $("#failnext").checked=false;
+    const sheet=document.querySelector(".sheet");
+    if(sheet)sheet.insertAdjacentHTML("afterbegin",`<div style="background:var(--error-bg);color:var(--error);border:1px solid var(--error);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:10px">✕ 发布失败，请检查网络后重试。你填写的内容已保留。</div>`);
+    return;
+  }
   const isAct=(S.acts[tag]||[]).some(a=>a.name===h);
   const isTop=(S.topics[tag]||[]).some(t=>t.name===h);
   S.feedCards.unshift({tag,head:h,headType:isAct?"act":isTop?"topic":"free",body:b,time:"刚刚",pics:"0 图",author:"我",follows:S.followed.slice()});
