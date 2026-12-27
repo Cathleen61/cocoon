@@ -529,9 +529,14 @@ function doPost(){
   const h=$("#post-head")?$("#post-head").value.trim():"", b=$("#post-body")?$("#post-body").value.trim():"";
   if(!h||!b){
     const sheet=document.querySelector(".sheet");
+    document.querySelectorAll(".post-err").forEach(e=>e.remove());
     if(sheet)sheet.insertAdjacentHTML("afterbegin",`<div class="post-err" style="background:var(--error-bg);color:var(--error);border:1px solid var(--error);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:10px">✕ 标题和正文都不能为空</div>`);
     if(!h){const el=$("#post-head");if(el)el.style.border="1.5px solid var(--error)";}
     if(!b){const el=$("#post-body");if(el)el.style.border="1.5px solid var(--error)";}
+    setTimeout(()=>{
+      document.querySelectorAll(".post-err").forEach(e=>e.remove());
+      ["#post-head","#post-body"].forEach(s=>{const el=$(s);if(el)el.style.border="";});
+    },3000);
     return;
   }
   const isAct=(S.acts[tag]||[]).some(a=>a.name===h);
