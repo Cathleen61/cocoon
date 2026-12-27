@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星集 FanHub — IN3347 期末高保真原型</title>
+<style>
+  :root{
+    --text-primary:#111111; --text-secondary:#5A5266; --metadata:#6B6577;
+    --surface:#FFFFFF; --surface-2:#F7F7F8; --border:#E3E3E8;
+    --primary:#111111; --primary-light:#F2F2F3; --focus:#111111;
+    --success:#15803D; --success-bg:#DCFCE7;
+    --warning:#B45309; --warning-bg:#FEF3E2;
+    --error:#B91C1C; --error-bg:#FEE2E2;
+    --disabled:#A29BB0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+  body{background:#EEEEF0;display:flex;flex-direction:column;align-items:center;padding:24px;gap:16px;}
+  .phone{width:375px;height:812px;background:var(--surface);border-radius:36px;border:8px solid #17151f;position:relative;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:140px;height:26px;background:#17151f;border-radius:0 0 16px 16px;z-index:50;}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface);padding-top:42px;overflow-y:auto;}
+  .screen::-webkit-scrollbar{display:none;}
+  .hidden{display:none!important;}
+
+  /* cover */
+  .cover{background:var(--surface);padding:56px 24px;color:var(--text-primary);border-bottom:1px solid var(--border);}
+  .cover h1{font-size:26px;font-weight:600;letter-spacing:.5px;margin-bottom:8px;}
+  .cover .sub{font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:24px;}
+  .cover .guide{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:13px;line-height:1.7;color:var(--text-secondary);}
+  .cover .guide b{color:var(--text-primary);}
+
+  /* top bar / feed */
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 16px;}
+  .logo{font-size:19px;font-weight:600;color:var(--text-primary);white-space:nowrap;letter-spacing:1px;}
+  .searchbox{flex:1;display:flex;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:8px 12px;gap:6px;color:var(--metadata);font-size:13px;cursor:pointer;}
+  .mic-btn{width:38px;height:38px;border-radius:19px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;}
+  .reminder{margin:0 16px 12px;background:var(--primary-light);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--primary);display:flex;justify-content:space-between;align-items:center;}
+
+  .card{margin:0 16px 10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;}
+  .card .title{font-size:15px;font-weight:600;line-height:1.45;color:var(--text-primary);}
+  .card .meta{font-size:12px;color:var(--metadata);margin-top:6px;display:flex;gap:8px;align-items:center;}
+  .chip-tag{font-size:12px;color:var(--primary);background:var(--primary-light);padding:2px 8px;border-radius:4px;}
+  .card .more{float:right;color:var(--metadata);cursor:pointer;font-size:16px;line-height:1;padding:2px 6px;}
+
+  .notice{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--border);border-left:3px solid var(--primary);color:var(--text-secondary);border-radius:8px;margin:0 16px 10px;padding:10px 12px;font-size:13px;}
+  .notice .undo{color:var(--primary);font-weight:600;cursor:pointer;white-space:nowrap;}
+
+  /* bottom nav */
+  .nav{position:sticky;bottom:0;left:0;right:0;margin-top:auto;height:56px;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:40;flex-shrink:0;}
+  .nav .tab{flex:1;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--metadata);cursor:pointer;}
+  .nav .tab.active{color:var(--primary);font-weight:600;}
+
+  /* sheets */
+  .sheet-bg{position:absolute;inset:0;background:rgba(17,17,17,.45);z-index:60;display:flex;align-items:flex-end;}
+  .sheet{width:100%;background:var(--surface);border-radius:14px 14px 0 0;padding:18px 20px 26px;}
+  .sheet .row{padding:14px 4px;font-size:15px;border-bottom:1px solid var(--border);cursor:pointer;color:var(--text-primary);}
+  .sheet .row.danger{color:var(--error);}
+  .sheet h3{font-size:16px;margin-bottom:8px;}
+  .sheet p{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:14px;}
+
+  /* buttons / fields / chips */
+  .btn{display:inline-flex;align-items:center;justify-content:center;border-radius:18px;padding:11px 18px;font-size:14px;font-weight:500;cursor:pointer;border:none;width:100%;}
+  .btn.primary{background:var(--primary);color:#fff;}
+  .btn.secondary{background:var(--surface);border:1.5px solid var(--primary);color:var(--primary);}
+  .btn.text{background:none;color:var(--primary);}
+  .btn.disabled{background:var(--surface-2);color:var(--disabled);cursor:not-allowed;}
+  .btn-row{display:flex;gap:12px;margin-top:14px;}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+  .field label{font-size:13px;font-weight:500;color:var(--text-primary);}
+  .field input{height:42px;border:1px solid var(--border);border-radius:10px;padding:0 12px;font-size:14px;outline:none;background:var(--surface);}
+  .field input:focus{border:2px solid var(--focus);}
+  .field .err{font-size:12px;color:var(--error);display:flex;gap:4px;align-items:center;}
+  .field input.input-err{border:1.5px solid var(--error);background:var(--error-bg);}
+  .group{margin:0 16px 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;}
+  .group h4{font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:10px;}
+  .hint{font-size:12px;color:var(--metadata);margin-top:6px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{padding:7px 12px;border-radius:14px;border:1.5px solid var(--border);font-size:13px;color:var(--text-secondary);cursor:pointer;background:var(--surface);}
+  .chip.sel{border-color:var(--primary);background:var(--primary-light);color:var(--primary);font-weight:600;}
+  .radio{display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--text-primary);margin-bottom:10px;cursor:pointer;line-height:1.5;}
+  .radio input{accent-color:var(--primary);margin-top:3px;}
+  .radio .sub{font-size:12px;color:var(--metadata);}
+
+  /* toast / banner */
+  .toast{position:absolute;left:16px;right:16px;top:60px;background:#17151f;color:#fff;border-radius:10px;padding:12px 14px;font-size:13px;display:flex;gap:8px;align-items:center;z-index:70;box-shadow:0 8px 24px rgba(0,0,0,.35);}
+  .banner{position:absolute;left:16px;right:16px;top:56px;background:var(--error-bg);color:var(--error);border:1px solid var(--error);border-radius:10px;padding:10px 12px;font-size:13px;z-index:70;display:flex;flex-direction:column;gap:8px;}
+  .banner .retry{align-self:flex-start;color:var(--error);font-weight:600;cursor:pointer;text-decoration:underline;}
+
+  /* voice pill */
+  .voicepill{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1.5px solid var(--border);border-radius:20px;padding:10px 14px;margin:0 16px 10px;font-size:14px;color:var(--text-secondary);}
+  .voicepill.active{background:var(--primary-light);border-color:var(--primary);color:var(--primary);font-weight:600;}
+  .subtitle{background:var(--surface-2);border-radius:10px;padding:12px 14px;margin:0 16px 10px;font-size:14px;color:var(--text-primary);line-height:1.5;}
+  .spinner{width:16px;height:16px;border:2.5px solid var(--primary-light);border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .wave{display:flex;gap:3px;align-items:center;height:16px;}
+  .wave i{width:3px;background:var(--primary);border-radius:2px;animation:wv 1s ease-in-out infinite;}
+  .wave i:nth-child(1){height:7px;} .wave i:nth-child(2){height:15px;animation-delay:.15s;} .wave i:nth-child(3){height:9px;animation-delay:.3s;} .wave i:nth-child(4){height:13px;animation-delay:.45s;} .wave i:nth-child(5){height:5px;animation-delay:.6s;}
+  @keyframes wv{0%,100%{transform:scaleY(.6);}50%{transform:scaleY(1.2);}}
+
+  /* list rows */
+  .listrow{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);font-size:14px;color:var(--text-primary);}
+  .listrow .avatar{width:34px;height:34px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0;font-size:14px;}
+  .listrow .badge{font-size:12px;color:var(--success);background:var(--success-bg);padding:2px 8px;border-radius:4px;margin-left:auto;}
+  .listrow .badge.warn{color:var(--warning);background:var(--warning-bg);}
+
+  .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--metadata);font-size:14px;padding:32px;text-align:center;}
+  .section-title{font-size:14px;font-weight:600;color:var(--text-primary);padding:12px 16px 6px;}
+  .page-title{font-size:20px;font-weight:600;color:var(--text-primary);padding:8px 16px 12px;}
+  .fab{position:sticky;bottom:76px;margin-top:auto;margin-left:auto;margin-right:18px;align-self:flex-end;flex-shrink:0;width:52px;height:52px;border-radius:26px;background:var(--primary);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:45;box-shadow:0 6px 16px rgba(0,0,0,.28);}
+  .back{font-size:20px;color:var(--primary);cursor:pointer;padding:0 8px;}
+
+  /* summary highlight */
+  .sumrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;}
+  .sumrow.hl{background:var(--primary-light);border:1.5px solid var(--primary);border-radius:8px;padding:10px;margin:8px 0;font-weight:600;color:var(--primary);}
+  .sumrow .k{color:var(--metadata);} .sumrow .v{color:var(--text-primary);text-align:right;}
+
+  /* chat */
+  .msgbox{display:flex;flex-direction:column;gap:8px;padding:8px 16px;}
+  .chat-screen{overflow:hidden!important;}
+  .chat-screen .msgbox{flex:1;overflow-y:auto;}
+  .chat-screen .chatinput{flex-shrink:0;display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--border);background:var(--surface);}
+  .msg{max-width:78%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.5;}
+  .msg.in{align-self:flex-start;background:var(--surface-2);color:var(--text-primary);}
+  .msg.out{align-self:flex-end;background:var(--primary);color:#fff;}
+  .chatinput{display:flex;gap:8px;padding:10px 16px 16px;}
+  .chatinput input{flex:1;height:40px;border:1px solid var(--border);border-radius:20px;padding:0 14px;font-size:14px;outline:none;}
+  .chatinput button{width:40px;height:40px;border-radius:20px;border:none;background:var(--primary);color:#fff;cursor:pointer;font-size:14px;}
+
+  /* wizard console */
+  .wiz{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;max-width:375px;font-size:12px;color:var(--text-secondary);}
+  .wiz b{color:var(--text-primary);}
+  .wiz .btnrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .wiz button{font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;}
+  .wiz button:hover{border-color:var(--primary);color:var(--primary);}
+  .wiz label{display:inline-flex;align-items:center;gap:4px;margin-right:10px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="notch"></div>
+  <div id="app"></div>
+</div>
+
+<div class="wiz">
+  <b>WOz 控制台</b>（测试时由 Wizard 使用；正式演示请忽略）<br>
+  键盘：1 待机 2 聆听 3 处理 4 播报+结果 5 refine后 6 澄清 7 无结果 8 回填表单 9 权限拒绝 0 静音｜W 显示/隐藏本面板
+  <div class="btnrow" id="wizbtns"></div>
+  <label><input type="checkbox" id="failnext"> 下次发布=失败（演示 REC-2）</label>
+  <label><input type="checkbox" id="permdeny"> 麦克风权限被拒（演示 REC-3）</label>
+</div>
+
+<script>
+"use strict";
+const app=document.getElementById("app");
+const $=s=>document.querySelector(s);
+
+/* ---------- state ---------- */
+const S={
+  followed:["艺人A","BAcp"],   // 模拟用户背景：关注了艺人A与BAcp，拉黑了ABcp
+  column:"posts",  // 专栏：posts 帖子 | topics 话题 | acts 活动
+  feedCards:[
+    {tag:"BAcp",head:"今日糖点合集",headType:"topic",body:"这段对视我循环了一百遍🍬",time:"2 小时前",pics:"12 图",author:"夜航星",follows:["BAcp"]},
+    {tag:"艺人A",head:"新专辑物料整理",headType:"free",body:"高清图包整理好了，评论区自取。",time:"5 小时前",pics:"9 图",author:"奶盖三分甜",follows:["艺人A","BAcp"]},
+    {tag:"艺人A",head:"有没有人觉得他变了？",headType:"free",body:"跟你的距离何时才能近一点……",time:"2 小时前",pics:"0 图",author:"路人小A",follows:["艺人A","艺人B"]},
+    {tag:"艺人A",head:"深夜电台点歌楼",headType:"topic",body:"今天想听什么？",time:"昨天",pics:"0 图",author:"夜航星",follows:["艺人A"]},
+    {tag:"BAcp",head:"小卡抽奖预告",headType:"free",body:"明晚开奖，记得转发。",time:"昨天",pics:"1 图",author:"星河小鱼",follows:["艺人A","BAcp"]},
+    {tag:"艺人A",head:"签售会门票信息",headType:"free",body:"广州场开始预约。",time:"3 天前",pics:"3 图",author:"奶盖三分甜",follows:["艺人A","BAcp"]},
+  ],
+  topics:{
+    "艺人A":[{name:"舞台直拍安利",admin:"艺人A管理组"},{name:"新专辑讨论楼",admin:"艺人A管理组"}],
+    "BAcp":[{name:"同框物料汇总",admin:"BAcp管理组"},{name:"双人物料考古",admin:"BAcp管理组"}],
+  },
+  acts:{
+    "艺人A":[{name:"新专辑打榜应援",status:"报名中",note:"已通过审核"},{name:"周六直播打投",status:"报名中",note:"已通过审核"}],
+    "BAcp":[{name:"双人直播应援",status:"报名中",note:"已通过审核"}],
+  },
+  joined:[
+    {tag:"艺人A",name:"周六直播打投",status:"已参加",note:"今晚 8:00 打投 · 已核验"},
+    {tag:"BAcp",name:"双人直播应援",status:"已参加",note:"进行中 · 已核验"},
+  ],
+  myApplications:[],   // 提交的活动申请（审核中）
+  blacklist:[{id:"b0",label:"ABcp",kind:"超话",target:"ABcp"}],   // 拉黑的超话：成员无法私信
+  muted:[],       // 不感兴趣（整帖隐藏，不进黑名单）
+  draft:{type:"应援集资",stag:"BAcp",name:"",count:"",amount:"",cond:"关注≥3天",scope:"仅本社群",repost:false},
+  published:null,
+  nav:"feed",
+  voice:"off",
+  chatPerm:"same-topic",
+  chats:[
+    {name:"星河小鱼",last:"好的，周六直播见！",time:"10:32",msgs:[
+      {in:true,t:"周六的地铁广告应援你参团吗？"},
+      {in:false,t:"参！大吧那边出公告了吗？"},
+      {in:true,t:"出了，关注满 3 天就能参加"},
+      {in:false,t:"好的，周六直播见！"}]},
+    {name:"夜航星",last:"物料我传网盘了",time:"昨天",msgs:[
+      {in:true,t:"上次那个舞台直拍你还有吗？"},
+      {in:false,t:"有，我整理一下"},
+      {in:true,t:"物料我传网盘了"}]},
+  ],
+};
+
+/* ---------- helpers ---------- */
+function navHtml(active){
+  return `<div class="nav">
+    <div class="tab ${active==="feed"?"active":""}" onclick="goNav('feed')">内容流</div>
+    <div class="tab ${active==="act"?"active":""}" onclick="goNav('act')">我参加的</div>
+    <div class="tab ${active==="chat"?"active":""}" onclick="goNav('chat')">私聊</div>
+    <div class="tab ${active==="me"?"active":""}" onclick="goNav('me')">我的</div>
+  </div>`;
+}
+function toast(msg,ms=2400){app.insertAdjacentHTML("beforeend",`<div class="toast" id="toast">✓ ${msg}</div>`);setTimeout(()=>{const t=$("#toast");if(t)t.remove();},ms);}
+function topbar(){
+  return `<div class="topbar">
+    <div class="logo">星集</div>
+    <div class="searchbox" onclick="voiceEntry()">搜索帖子、话题</div>
+    <div class="mic-btn" onclick="voiceEntry()" title="语音搜索">🎙</div>
+  </div>`;
+}
+function feedCardsHtml(){
+  return S.feedCards.map((c,i)=>{
+    if(!S.followed.includes(c.tag))return ""; // 封闭模型：未关注超话的帖子不出现
+    const blocked=S.blacklist.some(b=>
+      b.kind==="帖子"&&c.head===b.label ||
+      b.kind==="用户"&&c.author===b.label ||
+      b.kind==="用户组"&&c.follows.includes(b.target) ||
+      b.kind==="关键词"&&(c.head.includes(b.label)||c.body.includes(b.label)));
+    if(blocked||S.muted.includes(c.head))return "";
+    const sep=" | ";
+    return `<div class="card"><span class="more" onclick="openMenu('${c.tag}','${c.head}','${c.author}')">···</span>
+      <div class="title" style="font-size:14px"><b>${c.tag}</b>${sep}${c.head}</div>
+      <div class="meta" style="margin-top:2px">${c.body}</div>
+      <div class="meta"><span class="chip-tag">${c.tag}</span><span style="cursor:pointer;text-decoration:underline" onclick="showAuthor('${c.author}')">${c.author}</span><span>${c.time}</span><span>${c.pics}</span></div>
+    </div>`;
+  }).join("");
+}
+function showAuthor(author){
+  const c=S.feedCards.find(x=>x.author===author);
+  app.insertAdjacentHTML("beforeend",`<div class="sheet-bg" onclick="if(event.target===this)this.remove()"><div class="sheet">
+    <h3>${author}</h3>
+    <p>关注的超话：${c?c.follows.join("、"):""}<br>共同超话：${c?(c.follows.filter(f=>S.followed.includes(f)).join("、")||"无"):""}</p>
+    <div class="btn-row"><button class="btn primary" onclick="doBlockUser('${author}')">拉黑该用户（看不到 TA 发的任何东西）</button></div>
+  </div></div>`);
+}
+function blackNotice(){
+  if(!S.blacklist.length)return "";
+  const b=S.blacklist[S.blacklist.length-1];
+  return `<div class="notice"><span>已屏蔽 ${b.label} · 相关条目不再显示</span>
+    <span class="undo" onclick="undoBlock('${b.id}')">撤销</span>
+    <span style="margin-left:auto;color:var(--primary);cursor:pointer" onclick="goNav('me')">黑名单 →</span></div>`;
+}
+
+/* ---------- screens ---------- */
+function cover(){
+  return `<div class="screen cover">
+    <h1>星集 FanHub</h1>
+    <div class="sub">IN3347 Final Individual Project · High-fidelity prototype · Author: 刘宜 (Cathleen Liu) 23084383</div>
+    <div class="guide">
+      <b>Assessor Guide</b><br><br>
+      <b>Simulated user background:</b> the demo user follows the super-topics 艺人A and BAcp, and has blacklisted ABcp (its members cannot message them).<br><br>
+      <b>Start point:</b> the Feed screen (tap 进入原型 below).<br><br>
+      <b>T1 — Publish a post (the only creation action for regular fans):</b> Feed 帖子 column → ＋ (floating button) → choose one super-topic → title (format 超话 | 标题, body below) → 发布 → the post appears at the top of the feed. Regular fans cannot create activities or topics — those are admin-privileged (permission model; see report).<br><br>
+      <b>T2 — Curate the closed feed &amp; blacklist:</b> the feed shows only posts from followed super-topics, in three columns — 帖子 (free posts, each in exactly one super-topic) / 话题 (official, admin-created, per super-topic) / 活动 (admin-approved, per super-topic). Post menu (···) → 屏蔽该帖 / 屏蔽关键词 / 拉黑用户 / 拉黑关注某超话的用户 / 不感兴趣 / 退关超话 → 我的 → 黑名单管理 → 解除.<br><br>
+      <b>Voice (Route A function):</b> the 🎙 button in the feed search bar. States: standby / listening / processing / speaking / clarification / no-results / permission refused / muted. In live testing the voice part was human-operated (Wizard of Oz).<br><br>
+      <b>Private chat:</b> 私聊 tab; permission presets in 我的 → 设置 (same-super-topic only / followers only / strangers blocked).<br><br>
+      <b>Disclosure:</b> all content data is simulated; payment and sign-up lists are static mockups; there is no real backend. Untested: screen-reader compatibility, real-device contrast (see report §13).
+    </div>
+    <div class="btn-row"><button class="btn primary" onclick="showFeed()">进入原型 →</button></div>
+  </div>`;
+}
+function showFeed(){
+  S.nav="feed";
+  const cols=`<div class="chips" style="padding:0 16px 8px">
+    <span class="chip ${S.column==="posts"?"sel":""}" onclick="setCol('posts')">帖子</span>
+    <span class="chip ${S.column==="topics"?"sel":""}" onclick="setCol('topics')">话题</span>
+    <span class="chip ${S.column==="acts"?"sel":""}" onclick="setCol('acts')">活动</span>
+  </div>`;
+  let body="";
+  if(S.column==="posts"){
+    body=`<div class="chips" style="padding:0 16px 8px">${S.followed.map(f=>`<span class="chip sel">${f}</span>`).join("")}<span class="chip" style="border-style:dashed;color:var(--metadata)">＋关注超话</span></div>
+    <div class="reminder"><span>今晚 8:00 艺人A · 周六直播 打投</span><span style="cursor:pointer;color:var(--primary);font-weight:600">提醒我</span></div>
+    ${blackNotice()}
+    ${feedCardsHtml()}
+    <div class="fab" onclick="postNew()">＋</div>`;
+  }else if(S.column==="topics"){
+    body=`<div class="hint" style="padding:0 16px 10px">话题由各超话的管理员创建并审核——人人可建话题就没有权威话题；各超话的话题互不干扰。</div>
+    ${S.followed.map(t=>`
+      <div class="section-title">${t} 的官方话题</div>
+      ${(S.topics[t]||[]).map(x=>`<div class="card"><div class="title">#${x.name}</div>
+        <div class="meta"><span class="chip-tag">官方话题</span><span>${x.admin} 创建</span></div></div>`).join("")}`).join("")}`;
+  }else{
+    body=`<div class="hint" style="padding:0 16px 10px">活动需提交申请，经所属超话的管理员审核（是否以营利为目的、经费用途等）后才会公开；各超话的活动互不干扰。</div>
+    ${S.followed.map(t=>`
+      <div class="section-title">${t} 的活动</div>
+      ${(S.acts[t]||[]).map(a=>`<div class="card"><div class="title">${a.name}</div>
+        <div class="meta"><span class="chip-tag">● ${a.status}</span><span>${a.note}</span></div></div>`).join("")}`).join("")}`;
+  }
+  app.innerHTML=`<div class="screen">
+    ${topbar()}
+    ${cols}
+    ${body}
+    ${navHtml("feed")}
+  </div>`;
+}
+function setCol(c){S.column=c;showFeed();}
+function showAct(){
+  S.nav="act";
+  let body=S.joined.map(a=>`<div class="card" onclick="showJoinDetail('${a.name}')">
+      <div class="title">${a.tag} · ${a.name}</div>
+      <div class="meta"><span class="chip-tag">● ${a.status}</span><span>${a.note}</span></div>
+    </div>`).join("");
+  if(!body)body=`<div class="empty">还没有参加的活动<br>去信息流的活动专栏看看已通过审核的活动。</div>`;
+  app.innerHTML=`<div class="screen">
+    <div class="page-title">我参加的活动</div>
+    ${body}
+    ${navHtml("act")}
+  </div>`;
+}
+function showChat(){
+  S.nav="chat";
+  app.innerHTML=`<div class="screen">
+    <div class="page-title">私聊</div>
+    <div class="hint" style="padding:0 16px 12px">当前权限：${permLabel()}</div>
+    ${S.chats.map(c=>`<div class="listrow" onclick="showChatRoom('${c.name}')">
+      <div class="avatar">${c.name[0]}</div>
+      <div style="flex:1;min-width:0"><div>${c.name}</div><div style="font-size:12px;color:var(--metadata);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.last}</div></div>
+      <div style="font-size:12px;color:var(--metadata)">${c.time}</div>
+    </div>`).join("")}
+    <div class="hint" style="padding:12px 16px">仅关注同一超话/明星重叠的同好可发起会话（权限可在 我的→设置 修改）</div>
+    ${navHtml("chat")}
+  </div>`;
+}
+function showChatRoom(name){
+  const c=S.chats.find(x=>x.name===name);
+  app.innerHTML=`<div class="screen chat-screen">
+    <div class="page-title" style="display:flex;align-items:center"><span class="back" onclick="showChat()">←</span>${c.name}<span class="hint" style="margin-left:auto;font-size:11px">你们都是 BAcp 成员</span></div>
+    <div class="msgbox" id="msgbox">${c.msgs.map(m=>`<div class="msg ${m.in?"in":"out"}">${m.t}</div>`).join("")}</div>
+    <div class="chatinput"><input id="chatin" placeholder="发消息…"><button onclick="sendMsg('${name}')">➤</button></div>
+  </div>`;
+  setTimeout(()=>{const b=$("#msgbox");if(b)b.scrollTop=b.scrollHeight;},50);
+}
+function sendMsg(name){
+  const c=S.chats.find(x=>x.name===name);
+  const i=$("#chatin");
+  if(!i||!i.value.trim())return;
+  c.msgs.push({in:false,t:i.value.trim()});
+  c.last=i.value.trim();c.time="刚刚";
+  i.value="";
+  showChatRoom(name);
+  setTimeout(()=>{c.msgs.push({in:true,t:"收到～"});c.last="收到～";if(S.nav==="chat"&&app.innerHTML.includes("chatin")){showChatRoom(name);}},800);
+}
+function showMe(){
+  S.nav="me";
+  const kindLabel={帖子:"帖子屏蔽",用户:"拉黑用户",用户组:"拉黑用户组",关键词:"关键词屏蔽",超话:"拉黑超话"};
+  let rows=S.blacklist.map(b=>`<div class="listrow"><span style="font-weight:600">${b.label}</span>
+      <span style="color:var(--metadata);font-size:12px">${kindLabel[b.kind]}${b.kind==="用户组"?"（其发布/转发的内容不再出现）":b.kind==="关键词"?"（超话内含该词的帖子不再出现）":b.kind==="超话"?"（其成员无法给你发私信）":""}</span>
+      <span style="margin-left:auto;color:var(--primary);cursor:pointer;white-space:nowrap" onclick="confirmUnblock('${b.id}')">解除</span></div>`).join("");
+  app.innerHTML=`<div class="screen">
+    <div class="page-title">我的</div>
+    <div class="section-title">黑名单管理</div>
+    ${rows||`<div class="empty" style="flex:0;padding:20px">黑名单为空</div>`}
+    <div class="listrow" onclick="addBlackword()"><span style="color:var(--primary);font-weight:600">＋ 添加屏蔽关键词</span></div>
+    <div class="section-title">设置</div>
+    <div class="listrow" onclick="showPerm()"><span>私聊权限</span><span style="margin-left:auto;color:var(--metadata);font-size:13px">${permLabel()} →</span></div>
+    <div class="listrow"><span>麦克风权限</span><span class="badge">已授权</span></div>
+    <div class="listrow" onclick="showVoice('s28')"><span>语音静音模式</span><span style="margin-left:auto;color:var(--primary);cursor:pointer">演示静音态 →</span></div>
+    ${navHtml("me")}
+  </div>`;
+}
+function permLabel(){
+  return { "same-topic":"仅关注同一超话的人可私聊",
+           "followers":"仅关注我的人可私聊",
+           "strangers-off":"禁止陌生人私聊" }[S.chatPerm];
+}
+function showPerm(){
+  app.insertAdjacentHTML("beforeend",`<div class="sheet-bg" onclick="if(event.target===this)this.remove()"><div class="sheet">
+    <h3>私聊权限</h3><p>选择谁可以给你发私聊消息；被骚扰可直接拉黑（黑名单管理）。</p>
+    <label class="radio"><input type="radio" name="perm" ${S.chatPerm==="same-topic"?"checked":""} onchange="S.chatPerm='same-topic';closeSheet();showMe()">仅关注同一超话的人可私聊<div class="sub">关注的明星有重叠的同好，防陌生骚扰</div></label>
+    <label class="radio"><input type="radio" name="perm" ${S.chatPerm==="followers"?"checked":""} onchange="S.chatPerm='followers';closeSheet();showMe()">仅关注我的人可私聊<div class="sub">只有你的粉丝可以发起会话</div></label>
+    <label class="radio"><input type="radio" name="perm" ${S.chatPerm==="strangers-off"?"checked":""} onchange="S.chatPerm='strangers-off';closeSheet();showMe()">禁止陌生人私聊<div class="sub">陌生人无法发起会话，需先同关注一个超话</div></label>
+    <div class="hint" style="border-top:1px solid var(--border);padding-top:8px">你拉黑的超话，其成员无法给你发消息。</div>
+  </div></div>`);
+}
+
+/* ---------- T1 ---------- */
+const TYPES={
+  "应援集资":{f1:"应援项目",f1ph:"例如：地铁广告应援",f2:"目标份数",f2ph:"例如：500",f3:"每份金额(模拟)",f3ph:"例如：5"},
+  "福利红包·抢完即止":{f1:"红包总额(模拟)",f1ph:"例如：200",f2:"红包个数",f2ph:"例如：50",f3:"",f3ph:""},
+  "福利抽奖·需转发":{f1:"奖品名称",f1ph:"例如：小卡 20 张",f2:"奖品数量",f2ph:"例如：20",f3:"",f3ph:""},
+  "报名征集":{f1:"活动名称",f1ph:"例如：周六直播应援打卡",f2:"人数上限",f2ph:"例如：100",f3:"",f3ph:""},
+};
+function showForm(){
+  S.nav="act";
+  const T=TYPES[S.draft.type];
+  const isGiveaway=S.draft.type==="福利抽奖·需转发";
+  if(isGiveaway)S.draft.repost=true;
+  app.innerHTML=`<div class="screen">
+    <div class="page-title"><span class="back" onclick="showAct()">←</span> 发起活动</div>
+    <div class="group"><h4>所属超话（活动只属于一个超话）</h4><div class="chips">
+      ${S.followed.map(t=>`<div class="chip ${S.draft.stag===t?"sel":""}" onclick="setStag('${t}')">${t}</div>`).join("")}
+    </div></div>
+    <div class="group"><h4>活动类型</h4><div class="chips">
+      ${Object.keys(TYPES).map(t=>`<div class="chip ${S.draft.type===t?"sel":""}" onclick="setType('${t}')">${t}</div>`).join("")}
+    </div></div>
+    <div class="group"><h4>活动信息</h4>
+      <div class="field"><label>${T.f1}</label><input id="f-name" placeholder="${T.f1ph}" value="${S.draft.name}" oninput="S.draft.name=this.value"></div>
+      <div class="field"><label>${T.f2}</label><input id="f-count" placeholder="${T.f2ph}" value="${S.draft.count}" oninput="S.draft.count=this.value">
+        <div class="err" id="f-count-err" style="display:none">✕ 需为 1-10000 的整数</div></div>
+      ${T.f3?`<div class="field"><label>${T.f3}</label><input id="f-amount" placeholder="${T.f3ph}" value="${S.draft.amount}" oninput="S.draft.amount=this.value"></div>`:""}
+      ${isGiveaway?`<div class="hint">参与需先转发活动帖（自动生效）</div>`:""}
+    </div>
+    <div class="group"><h4>参与条件</h4><div class="chips">
+      ${["关注≥3天","关注≥7天","超话≥5级","超话≥10级","不限"].map(c=>`<div class="chip ${S.draft.cond===c?"sel":""}" onclick="setCond('${c}')">${c}</div>`).join("")}
+      <div class="chip ${S.draft.repost?"sel":""}" onclick="toggleRepost()">需转发</div>
+    </div><div class="hint" style="padding:0 16px 8px">防止机器人号抢空福利，默认仅已关注≥3天可参加</div></div>
+    <div class="group"><h4>可见范围</h4>
+      ${["仅本社群","公开"].map(s=>`<label class="radio"><input type="radio" name="scope" ${S.draft.scope===s?"checked":""} onchange="S.draft.scope='${s}'">${s}</label>`).join("")}
+    </div>
+    <div style="padding:0 16px 24px"><button class="btn primary" id="btn-preview" onclick="preview()">预览</button></div>
+    ${navHtml("act")}
+  </div>`;
+}
+function setType(t){S.draft.type=t;S.draft.name="";S.draft.count="";S.draft.amount="";if(t!=="福利抽奖·需转发")S.draft.repost=false;showForm();}
+function setStag(t){S.draft.stag=t;showForm();}
+function setCond(c){S.draft.cond=c;showForm();}
+function toggleRepost(){if(S.draft.type!=="福利抽奖·需转发"){S.draft.repost=!S.draft.repost;showForm();}}
+function preview(){
+  const T=TYPES[S.draft.type];
+  const okName=S.draft.name.trim().length>0;
+  const okCount=/^[0-9]{1,5}$/.test(S.draft.count)&&Number(S.draft.count)>=1&&Number(S.draft.count)<=10000;
+  if(!okName||!okCount){
+    if(!okCount){const e=$("#f-count-err");if(e)e.style.display="flex";const i=$("#f-count");if(i)i.classList.add("input-err");}
+    if(!okName){const i=$("#f-name");if(i)i.classList.add("input-err");}
+    const b=$("#btn-preview");if(b){b.textContent="需先填写活动信息";b.classList.add("disabled");}
+    return;
+  }
+  S.nav="act";
+  app.innerHTML=`<div class="screen">
+    <div class="page-title"><span class="back" onclick="showForm()">←</span> 预览确认</div>
+    <div class="group">
+      <div class="sumrow"><span class="k">所属超话</span><span class="v">${S.draft.stag}</span></div>
+      <div class="sumrow"><span class="k">类型</span><span class="v">${S.draft.type}</span></div>
+      <div class="sumrow"><span class="k">${T.f1}</span><span class="v">${S.draft.name}</span></div>
+      <div class="sumrow"><span class="k">${T.f2}</span><span class="v">${S.draft.count}</span></div>
+      ${T.f3?`<div class="sumrow"><span class="k">${T.f3}</span><span class="v">${S.draft.amount}</span></div>`:""}
+      <div class="sumrow hl"><span>✓ 参与条件</span><span>已${S.draft.cond.replace("关注","关注 ").replace("超话","超话 ")}${S.draft.repost?" · 需转发":""}</span></div>
+      <div class="sumrow"><span class="k">可见范围</span><span class="v">${S.draft.scope}</span></div>
+      <div class="hint" style="margin-top:8px">提交后由超话管理员审核：是否以营利为目的、经费用途等；审核通过后公开。</div>
+    </div>
+    <div style="padding:0 16px 24px"><div class="btn-row">
+      <button class="btn secondary" onclick="showForm()">返回编辑</button>
+      <button class="btn primary" onclick="publish()">提交申请</button>
+    </div></div>
+    ${navHtml("act")}
+  </div>`;
+}
+function publish(){
+  app.innerHTML=`<div class="screen">
+    <div class="empty"><div class="spinner" style="width:36px;height:36px;border-width:3px"></div>发布中…</div>
+  </div>`;
+  setTimeout(()=>{
+    if($("#failnext").checked){
+      $("#failnext").checked=false;
+      app.innerHTML=`<div class="screen">
+        <div class="banner">✕ 发布失败，请检查网络后重试。你填写的内容已保留。
+          <span class="retry" onclick="publish()">重试</span>
+          <span class="retry" style="color:var(--primary);text-decoration:none" onclick="showForm()">返回编辑（草稿已保存）</span>
+        </div>
+      </div>`;
+    }else{
+      const T=TYPES[S.draft.type];
+      S.myApplications.push({title:`${S.draft.stag} · ${S.draft.name} · ${S.draft.count}${T.f2==="红包个数"?"个":"份"}`,cond:S.draft.cond+(S.draft.repost?" · 需转发":""),status:"审核中"});
+      showMe();
+      toast("已提交申请，等待超话管理员审核");
+    }
+  },1200);
+}
+function withdrawApp(i){
+  app.insertAdjacentHTML("beforeend",`<div class="sheet-bg" onclick="if(event.target===this)this.remove()"><div class="sheet">
+    <h3>撤回申请？</h3><p>撤回后需重新提交，已填写内容不会保留在申请列表。</p>
+    <div class="btn-row">
+      <button class="btn secondary" onclick="closeSheet()">取消</button>
+      <button class="btn primary" onclick="doWithdrawApp(${i})">撤回申请</button>
+    </div></div></div>`);
+}
+function doWithdrawApp(i){
+  S.myApplications.splice(i,1);
+  closeSheet();showMe();toast("已撤回申请");
+}
+function closeSheet(){document.querySelectorAll(".sheet-bg").forEach(e=>e.remove());}
+function showJoinDetail(name){
+  const a=S.joined.find(x=>x.name===name);
+  app.innerHTML=`<div class="screen">
+    <div class="page-title"><span class="back" onclick="showAct()">←</span> ${a.tag} · ${a.name}</div>
+    <div class="card"><div class="title">${a.name}</div>
+      <div class="meta"><span class="chip-tag">● ${a.status}</span><span>${a.note}</span></div>
+    </div>
+    <div class="group"><h4>我的参与状态</h4>
+      <div class="sumrow"><span class="k">核验状态</span><span class="v">已核验 ✓</span></div>
+      <div class="sumrow"><span class="k">通知状态</span><span class="v">已通知</span></div>
+      <div class="hint">核验与通知状态全程可见，不做静默过滤；中奖后自动提醒+地址收集（模拟）</div>
+    </div>
+    ${navHtml("act")}
+  </div>`;
+}
+
+/* ---------- T2 ---------- */
+function openMenu(tag,title,author){
+  const c=S.feedCards.find(x=>x.head===title);
+  const other=(c?c.follows.find(f=>!S.followed.includes(f)):null)||(c?c.follows.filter(f=>f!==tag)[0]:null)||"ABcp";
+  app.insertAdjacentHTML("beforeend",`<div class="sheet-bg" onclick="if(event.target===this)this.remove()"><div class="sheet">
+    <div class="row" onclick="doBlockPost('${title}')">屏蔽该帖内容</div>
+    <div class="row" onclick="addBlackword()">屏蔽关键词…</div>
+    <div class="row" onclick="doBlockUser('${author}')">拉黑用户 ${author}</div>
+    <div class="row" onclick="doBlockGroup('${other}')">拉黑关注「${other}」的用户</div>
+    <div class="row" onclick="doNotInterested('${title}')">不感兴趣（减少此类推荐）</div>
+    <div class="row danger" onclick="unfollowTag('${tag}')">退关超话 ${tag}</div>
+  </div></div>`);
+}
+function postNew(){
+  window._postTag=S.followed[0];
+  app.insertAdjacentHTML("beforeend",`<div class="sheet-bg" onclick="if(event.target===this)this.remove()"><div class="sheet">
+    <h3>发帖</h3><p>帖子只属于一个超话，格式：超话 | 标题，换行接正文。</p>
+    <div class="chips" id="post-tag-chips">${S.followed.map(t=>`<span class="chip ${t===window._postTag?"sel":""}" onclick="selPostTag('${t}')">${t}</span>`).join("")}</div>
+    <div class="field" style="margin-top:10px"><label>标题（可填活动/话题名，或自由标题）</label><input id="post-head" placeholder="例如：周六直播应援 / 自由标题"></div>
+    <div class="field"><label>正文</label><input id="post-body" placeholder="说点什么…"></div>
+    <div class="btn-row"><button class="btn secondary" onclick="closeSheet()">取消</button><button class="btn primary" onclick="doPost()">发布</button></div>
+  </div></div>`);
+}
+function selPostTag(t){window._postTag=t;document.querySelectorAll("#post-tag-chips .chip").forEach(el=>{el.classList.toggle("sel",el.textContent===t);});}
+function doPost(){
+  const tag=window._postTag||S.followed[0];
+  const h=$("#post-head")?$("#post-head").value.trim():"", b=$("#post-body")?$("#post-body").value.trim():"";
+  if(!h||!b)return;
+  const isAct=(S.acts[tag]||[]).some(a=>a.name===h);
+  const isTop=(S.topics[tag]||[]).some(t=>t.name===h);
+  S.feedCards.unshift({tag,head:h,headType:isAct?"act":isTop?"topic":"free",body:b,time:"刚刚",pics:"0 图",author:"我",follows:S.followed.slice()});
+  closeSheet();showFeed();toast("已发布（"+tag+"）");
+}
+function doBlockPost(title){
+  S.blacklist.push({id:"b"+Date.now(),label:title,kind:"帖子",target:title});
+  closeSheet();showFeed();toast("已屏蔽该帖内容");
+}
+function doBlockUser(author){
+  S.blacklist.push({id:"b"+Date.now(),label:author,kind:"用户",target:author});
+  closeSheet();showFeed();toast("已拉黑用户 "+author);
+}
+function doBlockGroup(g){
+  S.blacklist.push({id:"b"+Date.now(),label:"关注「"+g+"」的用户",kind:"用户组",target:g});
+  closeSheet();showFeed();toast("已拉黑关注「"+g+"」的用户");
+}
+function doNotInterested(title){
+  S.muted.push(title);
+  closeSheet();showFeed();toast("已减少此类内容的推荐（模拟）");
+}
+function unfollowTag(tag){
+  S.followed=S.followed.filter(f=>f!==tag);
+  closeSheet();showFeed();toast("已退关 "+tag+"，其帖子不再出现");
+}
+function undoBlock(id){
+  S.blacklist=S.blacklist.filter(b=>b.id!==id);
+  showFeed();toast("已撤销屏蔽，内容已恢复");
+}
+function confirmUnblock(id){
+  app.insertAdjacentHTML("beforeend",`<div class="sheet-bg" onclick="if(event.target===this)this.remove()"><div class="sheet">
+    <h3>解除屏蔽？</h3><p>解除后，相关内容会重新出现在信息流。确定解除？</p>
+    <div class="btn-row">
+      <button class="btn secondary" onclick="closeSheet()">取消</button>
+      <button class="btn primary" onclick="doUnblock('${id}')">解除屏蔽</button>
+    </div></div></div>`);
+}
+function doUnblock(id){S.blacklist=S.blacklist.filter(b=>b.id!==id);closeSheet();showFeed();toast("已解除屏蔽");}
+function addBlackword(){
+  app.insertAdjacentHTML("beforeend",`<div class="sheet-bg" onclick="if(event.target===this)this.remove()"><div class="sheet">
+    <h3>添加屏蔽关键词</h3><p>超话内包含该关键词的帖子将不再出现（含转发内容）。例如屏蔽"咯噔文学"式的"变了""距离"等。</p>
+    <div class="field"><input id="kw-input" placeholder="例如：变了"></div>
+    <div class="btn-row">
+      <button class="btn secondary" onclick="closeSheet()">取消</button>
+      <button class="btn primary" onclick="doAddBlackword()">添加</button>
+    </div></div></div>`);
+}
+function doAddBlackword(){
+  const i=$("#kw-input");
+  if(!i||!i.value.trim())return;
+  S.blacklist.push({id:"b"+Date.now(),label:"关键词「"+i.value.trim()+"」",kind:"关键词",target:i.value.trim()});
+  closeSheet();showMe();toast("已添加屏蔽关键词");
+}
+
+/* ---------- voice ---------- */
+function voiceEntry(){
+  if($("#permdeny").checked){showVoice("s27");return;}
+  showVoice("s21");
+}
+function showVoice(st){
+  S.voice=st;
+  if(st==="off"){showFeed();return;}
+  const map={
+    s20:{pill:`<div class="voicepill"><span>🎙</span>点按说话</div>`,body:""},
+    s21:{pill:`<div class="voicepill active"><span>🎙</span>正在听…</div>`,body:""},
+    s22:{pill:`<div class="voicepill"><span class="spinner"></span>正在处理…</div>`,body:""},
+    s23:{pill:`<div class="voicepill active"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span>正在播报…</div>`,
+        body:`<div class="subtitle">"找到 12 条，最新两条是『应援物料整理』和『现场返图集合』"</div>
+        <div class="chips" style="padding:0 16px 8px"><span class="chip sel">12月25日</span><span class="chip sel">周六活动</span></div>
+        <div class="listrow">应援物料整理<span class="badge">带图</span></div>
+        <div class="listrow">现场返图集合<span class="badge">带图</span></div>
+        <div class="listrow">签售会门票信息<span class="badge">带图</span></div>
+        <div class="listrow">小卡抽奖预告<span class="badge">带图</span></div>
+        <div style="padding:8px 16px;font-size:12px;color:var(--metadata)">等 8 条更多结果（模拟数据）</div>`},
+    s23b:{pill:`<div class="voicepill active"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span>正在播报…</div>`,
+        body:`<div class="subtitle">"好的，只看带图的"</div>
+        <div class="chips" style="padding:0 16px 8px"><span class="chip sel">12月25日</span><span class="chip sel">周六活动</span><span class="chip sel">带图</span></div>
+        <div class="listrow">应援物料整理<span class="badge">带图</span></div>
+        <div class="listrow">现场返图集合<span class="badge">带图</span></div>
+        <div style="padding:8px 16px;font-size:12px;color:var(--metadata)">等 5 条更多结果（模拟数据）</div>`},
+    s24:{pill:`<div class="voicepill active"><span>🎙</span>正在听…</div>`,
+        body:`<div class="subtitle">"是 25 号还是 26 号？"</div>
+        <div class="btn-row" style="padding:0 16px">
+          <button class="btn secondary" onclick="showVoice('s23')">25 号</button>
+          <button class="btn secondary" onclick="showVoice('s23')">26 号</button>
+        </div>`},
+    s25:{pill:`<div class="voicepill active"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span>正在播报…</div>`,
+        body:`<div class="subtitle">"没有找到相关内容，建议放宽时间或去掉『返图』"</div>
+        <div class="chips" style="padding:0 16px 8px"><span class="chip sel">上周</span><span class="chip sel">线下签售返图</span></div>
+        <div class="empty" style="flex:0;padding:22px">没有找到相关内容<br>
+          <button class="btn secondary" style="width:auto;margin-top:8px" onclick="showVoice('s26')">放宽时间</button>
+        </div>`},
+    s26:{pill:`<div class="voicepill"><span>🎙</span>点按说话</div>`,
+        body:`<div style="padding:0 16px"><div class="searchbox" style="border:2px solid var(--focus)">线下签售返图</div>
+        <div class="chips" style="margin-top:10px"><span class="chip sel">上周 ✕</span></div>
+        <div class="hint" style="margin-top:8px">已识别的条件已回填，可直接修改重搜（键盘弹起）</div>
+        <div class="btn-row"><button class="btn primary" onclick="showVoice('s23')">搜索</button></div></div>`},
+    s27:{pill:`<div class="voicepill"><span>🎙</span>点按说话</div>`,
+        body:`<div class="empty" style="flex:0;padding:26px"><b style="color:var(--text-primary)">需要麦克风权限才能语音搜索</b><br>
+        你可以现在开启，或直接使用文字搜索。<br>
+        <div class="btn-row" style="width:100%">
+          <button class="btn secondary" onclick="showVoice('s26')">使用文字搜索</button>
+          <button class="btn text" onclick="showVoice('s26')">去设置</button>
+        </div></div>`},
+    s28:{pill:`<div class="voicepill"><span>🔇</span>已静音（仅显示字幕）</div>`,body:""},
+  };
+  const m=map[st];
+  app.innerHTML=`<div class="screen">
+    ${topbar()}
+    <div class="reminder"><span>今晚 8:00 艺人A · 周六直播 打投</span><span style="cursor:pointer;color:var(--primary);font-weight:600">提醒我</span></div>
+    ${m.pill}
+    ${m.body||""}
+    <div style="padding:0 16px 14px"><button class="btn text" onclick="voiceExit()">✕ 退出语音，回到信息流</button></div>
+    ${navHtml("feed")}
+  </div>`;
+}
+function voiceExit(){S.voice="off";showFeed();}
+function goNav(n){
+  if(n==="feed")showFeed();
+  else if(n==="act")showAct();
+  else if(n==="chat")showChat();
+  else showMe();
+}
+
+/* ---------- wizard console ---------- */
+const wizMap={1:"s20",2:"s21",3:"s22",4:"s23",5:"s23b",6:"s24",7:"s25",8:"s26",9:"s27",0:"s28"};
+const wizNames={s20:"待机",s21:"聆听",s22:"处理",s23:"播报+结果",s23b:"refine后",s24:"澄清",s25:"无结果",s26:"回填表单",s27:"权限拒绝",s28:"静音"};
+document.getElementById("wizbtns").innerHTML=Object.entries(wizNames).map(([k,v])=>`<button onclick="showVoice('${k}')">${v}</button>`).join("")+`<button onclick="showFeed()">回信息流</button><button onclick="doBlockUser('路人小A')">拉黑咯噔用户</button><button onclick="doBlockGroup('艺人B')">拉黑关注艺人B的用户</button><button onclick="addBlackword()">屏蔽关键词</button>`;
+document.addEventListener("keydown",e=>{
+  if(e.target && (e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return; // 输入框内打字不触发 WOz 快捷键
+  if(e.key>="0"&&e.key<="9"&&wizMap[Number(e.key)]){showVoice(wizMap[Number(e.key)]);}
+  if(e.key.toLowerCase()==="w"){document.querySelector(".wiz").style.display=document.querySelector(".wiz").style.display==="none"?"block":"none";}
+});
+
+/* ---------- boot ---------- */
+app.innerHTML=cover();
+</script>
+</body>
+</html>
