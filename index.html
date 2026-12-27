@@ -458,20 +458,10 @@ function publish(){
     <div class="empty"><div class="spinner" style="width:36px;height:36px;border-width:3px"></div>发布中…</div>
   </div>`;
   setTimeout(()=>{
-    if($("#failnext").checked){
-      $("#failnext").checked=false;
-      app.innerHTML=`<div class="screen">
-        <div class="banner">✕ 发布失败，请检查网络后重试。你填写的内容已保留。
-          <span class="retry" onclick="publish()">重试</span>
-          <span class="retry" style="color:var(--primary);text-decoration:none" onclick="showForm()">返回编辑（草稿已保存）</span>
-        </div>
-      </div>`;
-    }else{
-      const T=TYPES[S.draft.type];
-      S.myApplications.push({title:`${S.draft.stag} · ${S.draft.name} · ${S.draft.count}${T.f2==="红包个数"?"个":"份"}`,cond:S.draft.cond+(S.draft.repost?" · 需转发":""),status:"审核中"});
-      showMe();
-      toast("已提交申请，等待超话管理员审核");
-    }
+    const T=TYPES[S.draft.type];
+    S.myApplications.push({title:`${S.draft.stag} · ${S.draft.name} · ${S.draft.count}${T.f2==="红包个数"?"个":"份"}`,cond:S.draft.cond+(S.draft.repost?" · 需转发":""),status:"审核中"});
+    showMe();
+    toast("已提交申请，等待超话管理员审核");
   },1200);
 }
 function withdrawApp(i){
