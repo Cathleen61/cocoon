@@ -146,7 +146,7 @@
   <b>WOz 控制台</b>（测试时由 Wizard 使用；正式演示请忽略）<br>
   键盘：1 待机 2 聆听 3 处理 4 播报+结果 5 refine后 6 澄清 7 无结果 8 回填表单 9 权限拒绝 0 静音｜W 显示/隐藏本面板
   <div class="btnrow" id="wizbtns"></div>
-  <label><input type="checkbox" id="failnext" onchange="armFail()"> 下次发布=失败（演示 REC-2）</label>
+  <label><input type="checkbox" id="failnext" onchange="armFail()"> <span id="failnext-txt">下次发布=失败（演示 REC-2）</span></label>
   <label><input type="checkbox" id="permdeny"> 麦克风权限被拒（演示 REC-3）</label>
 </div>
 
@@ -530,6 +530,8 @@ function postNew(){
 function selPostTag(t){window._postTag=t;document.querySelectorAll("#post-tag-chips .chip").forEach(el=>{el.classList.toggle("sel",el.textContent===t);});}
 function armFail(){
   window._failNext=$("#failnext").checked;
+  const t=$("#failnext-txt");
+  if(t)t.textContent=window._failNext?"下次发布=失败 — 已武装 ✓（点发帖试试）":"下次发布=失败（演示 REC-2）";
   if(window._failNext){toast("已武装：下一次发布将失败（REC-2 演示）");}
 }
 function doPost(){
@@ -539,6 +541,7 @@ function doPost(){
   if(window._failNext){
     window._failNext=false;
     const cb=$("#failnext");if(cb)cb.checked=false;
+    const t=$("#failnext-txt");if(t)t.textContent="下次发布=失败（演示 REC-2）";
     const sheet=document.querySelector(".sheet");
     if(sheet)sheet.insertAdjacentHTML("afterbegin",`<div style="display:flex;gap:8px;align-items:center;background:var(--error-bg);color:var(--error);border:1px solid var(--error);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:10px">✕ 发布失败，请检查网络后重试。你填写的内容已保留。<span style="margin-left:auto;cursor:pointer;text-decoration:underline;white-space:nowrap" onclick="doPost()">重试</span></div>`);
     return;
