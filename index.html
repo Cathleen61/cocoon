@@ -350,10 +350,14 @@ function sendMsg(name){
 }
 function showMe(){
   S.nav="me";
-  const kindLabel={帖子:"帖子屏蔽",用户:"拉黑用户",用户组:"拉黑用户组",关键词:"关键词屏蔽",超话:"拉黑超话"};
-  let rows=S.blacklist.map(b=>`<div class="listrow"><span style="font-weight:600">${b.label}</span>
-      <span style="color:var(--metadata);font-size:12px">${kindLabel[b.kind]}${b.kind==="用户组"?"（其发布/转发的内容不再出现）":b.kind==="关键词"?"（超话内含该词的帖子不再出现）":b.kind==="超话"?"（其成员无法给你发私信）":""}</span>
+  const order=[["超话","拉黑的超话（其成员无法私信你）"],["用户","拉黑的用户"],["用户组","拉黑的用户组（按关注超话）"],["帖子","屏蔽的帖子"],["关键词","屏蔽的关键词"]];
+  let rows=order.map(([k,title])=>{
+    const items=S.blacklist.filter(b=>b.kind===k);
+    if(!items.length)return "";
+    const r=items.map(b=>`<div class="listrow"><span style="font-weight:600">${b.label}</span>
       <span style="margin-left:auto;color:var(--primary);cursor:pointer;white-space:nowrap" onclick="confirmUnblock('${b.id}')">解除</span></div>`).join("");
+    return `<div class="section-title">${title}</div>${r}`;
+  }).join("");
   app.innerHTML=`<div class="screen">
     <div class="page-title">我的</div>
     <div class="section-title">黑名单管理</div>
@@ -526,16 +530,20 @@ function doPost(){
   S.feedCards.unshift({tag,head:h,headType:isAct?"act":isTop?"topic":"free",body:b,time:"刚刚",pics:"0 图",author:"我",follows:S.followed.slice()});
   closeSheet();showFeed();toast("已发布（"+tag+"）");
 }
+function addBl(entry){
+  if(S.blacklist.some(b=>b.kind===entry.kind&&b.label===entry.label)){toast("已在黑名单中");return false;}
+  S.blacklist.push(entry);return true;
+}
 function doBlockPost(title){
-  S.blacklist.push({id:"b"+Date.now(),label:title,kind:"帖子",target:title});
+  if(!addBl({id:"b"+Date.now(),label:title,kind:"帖子",target:title})){closeSheet();showFeed();return;}
   closeSheet();showFeed();toast("已屏蔽该帖内容");
 }
 function doBlockUser(author){
-  S.blacklist.push({id:"b"+Date.now(),label:author,kind:"用户",target:author});
+  if(!addBl({id:"b"+Date.now(),label:author,kind:"用户",target:author})){closeSheet();showFeed();return;}
   closeSheet();showFeed();toast("已拉黑用户 "+author);
 }
 function doBlockGroup(g){
-  S.blacklist.push({id:"b"+Date.now(),label:"关注「"+g+"」的用户",kind:"用户组",target:g});
+  if(!addBl({id:"b"+Date.now(),label:"关注「"+g+"」的用户",kind:"用户组",target:g})){closeSheet();showFeed();return;}
   closeSheet();showFeed();toast("已拉黑关注「"+g+"」的用户");
 }
 function doNotInterested(title){
@@ -571,7 +579,7 @@ function addBlackword(){
 function doAddBlackword(){
   const i=$("#kw-input");
   if(!i||!i.value.trim())return;
-  S.blacklist.push({id:"b"+Date.now(),label:"关键词「"+i.value.trim()+"」",kind:"关键词",target:i.value.trim()});
+  if(!addBl({id:"b"+Date.now(),label:"关键词「"+i.value.trim()+"」",kind:"关键词",target:i.value.trim()})){closeSheet();showMe();return;}
   closeSheet();showMe();toast("已添加屏蔽关键词");
 }
 
