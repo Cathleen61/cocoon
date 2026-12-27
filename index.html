@@ -663,7 +663,11 @@ document.getElementById("wizbtns").innerHTML=Object.entries(wizNames).map(([k,v]
 document.addEventListener("keydown",e=>{
   if(e.target && (e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return; // 输入框内打字不触发 WOz 快捷键
   if(e.key>="0"&&e.key<="9"&&wizMap[Number(e.key)]){showVoice(wizMap[Number(e.key)]);}
-  if(e.key.toLowerCase()==="w"){document.querySelector(".wiz").style.display=document.querySelector(".wiz").style.display==="none"?"block":"none";}
+  if(e.key.toLowerCase()==="w"){
+    const wiz=document.querySelector(".wiz");
+    const cur=getComputedStyle(wiz).display;
+    wiz.style.display=(cur==="none")?"block":"none";
+  }
 });
 
 /* ---------- boot ---------- */
