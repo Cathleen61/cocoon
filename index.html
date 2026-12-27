@@ -159,12 +159,12 @@ const S={
   followed:["艺人A","BAcp"],   // 模拟用户背景：关注了艺人A与BAcp，拉黑了ABcp
   column:"posts",  // 专栏：posts 帖子 | topics 话题 | acts 活动
   feedCards:[
-    {tag:"BAcp",head:"今日糖点合集",headType:"topic",body:"这段对视我循环了一百遍🍬",time:"2 小时前",pics:"12 图",author:"夜航星",follows:["BAcp"]},
-    {tag:"艺人A",head:"新专辑物料整理",headType:"free",body:"高清图包整理好了，评论区自取。",time:"5 小时前",pics:"9 图",author:"奶盖三分甜",follows:["艺人A","BAcp"]},
-    {tag:"艺人A",head:"有没有人觉得他变了？",headType:"free",body:"跟你的距离何时才能近一点……",time:"2 小时前",pics:"0 图",author:"路人小A",follows:["艺人A","艺人B"]},
-    {tag:"艺人A",head:"深夜电台点歌楼",headType:"topic",body:"今天想听什么？",time:"昨天",pics:"0 图",author:"夜航星",follows:["艺人A"]},
-    {tag:"BAcp",head:"小卡抽奖预告",headType:"free",body:"明晚开奖，记得转发。",time:"昨天",pics:"1 图",author:"星河小鱼",follows:["艺人A","BAcp"]},
-    {tag:"艺人A",head:"签售会门票信息",headType:"free",body:"广州场开始预约。",time:"3 天前",pics:"3 图",author:"奶盖三分甜",follows:["艺人A","BAcp"]},
+    {tag:"BAcp",head:"今日糖点合集",headType:"topic",body:"这段对视我循环了一百遍🍬",time:"2 小时前",pics:"12 图",author:"夜航星",follows:["BAcp"],likes:128,comms:45},
+    {tag:"艺人A",head:"新专辑物料整理",headType:"free",body:"高清图包整理好了，评论区自取。",time:"5 小时前",pics:"9 图",author:"奶盖三分甜",follows:["艺人A","BAcp"],likes:96,comms:33},
+    {tag:"艺人A",head:"有没有人觉得他变了？",headType:"free",body:"跟你的距离何时才能近一点……",time:"2 小时前",pics:"0 图",author:"路人小A",follows:["艺人A","艺人B"],likes:12,comms:8},
+    {tag:"艺人A",head:"深夜电台点歌楼",headType:"topic",body:"今天想听什么？",time:"昨天",pics:"0 图",author:"夜航星",follows:["艺人A"],likes:77,comms:21},
+    {tag:"BAcp",head:"小卡抽奖预告",headType:"free",body:"明晚开奖，记得转发。",time:"昨天",pics:"1 图",author:"星河小鱼",follows:["艺人A","BAcp"],likes:203,comms:66},
+    {tag:"艺人A",head:"签售会门票信息",headType:"free",body:"广州场开始预约。",time:"3 天前",pics:"3 图",author:"奶盖三分甜",follows:["艺人A","BAcp"],likes:54,comms:17},
   ],
   topics:{
     "艺人A":[{name:"舞台直拍安利",admin:"艺人A管理组"},{name:"新专辑讨论楼",admin:"艺人A管理组"}],
@@ -229,7 +229,7 @@ function feedCardsHtml(){
     return `<div class="card"><span class="more" onclick="openMenu('${c.tag}','${c.head}','${c.author}')">···</span>
       <div class="title" style="font-size:14px"><b>${c.tag}</b>${sep}${c.head}</div>
       <div class="meta" style="margin-top:2px">${c.body}</div>
-      <div class="meta"><span class="chip-tag">${c.tag}</span><span style="cursor:pointer;text-decoration:underline" onclick="showAuthor('${c.author}')">${c.author}</span><span>${c.time}</span><span>${c.pics}</span></div>
+      <div class="meta"><span class="chip-tag">${c.tag}</span><span style="cursor:pointer;text-decoration:underline" onclick="showAuthor('${c.author}')">${c.author}</span><span>${c.time}</span><span>${c.pics}</span><span style="margin-left:auto">👍 ${c.likes} · 💬 ${c.comms}</span></div>
     </div>`;
   }).join("");
 }
@@ -355,6 +355,7 @@ function showMe(){
     const items=S.blacklist.filter(b=>b.kind===k);
     if(!items.length)return "";
     const r=items.map(b=>`<div class="listrow"><span style="font-weight:600">${b.label}</span>
+      ${b.kind==="用户组"?`<span style="color:var(--metadata);font-size:12px">共 3 人</span>`:""}
       <span style="margin-left:auto;color:var(--primary);cursor:pointer;white-space:nowrap" onclick="confirmUnblock('${b.id}')">解除</span></div>`).join("");
     return `<div class="section-title">${title}</div>${r}`;
   }).join("");
@@ -363,6 +364,7 @@ function showMe(){
     <div class="section-title">黑名单管理</div>
     ${rows||`<div class="empty" style="flex:0;padding:20px">黑名单为空</div>`}
     <div class="listrow" onclick="addBlackword()"><span style="color:var(--primary);font-weight:600">＋ 添加屏蔽关键词</span></div>
+    <div class="listrow" onclick="addManual()"><span style="color:var(--primary);font-weight:600">＋ 手动添加拉黑（超话/用户，无需先刷到）</span></div>
     <div class="section-title">设置</div>
     <div class="listrow" onclick="showPerm()"><span>私聊权限</span><span style="margin-left:auto;color:var(--metadata);font-size:13px">${permLabel()} →</span></div>
     <div class="listrow"><span>麦克风权限</span><span class="badge">已授权</span></div>
@@ -503,9 +505,9 @@ function openMenu(tag,title,author){
   const other=(c?c.follows.find(f=>!S.followed.includes(f)):null)||(c?c.follows.filter(f=>f!==tag)[0]:null)||"ABcp";
   app.insertAdjacentHTML("beforeend",`<div class="sheet-bg" onclick="if(event.target===this)this.remove()"><div class="sheet">
     <div class="row" onclick="doBlockPost('${title}')">屏蔽该帖内容</div>
-    <div class="row" onclick="addBlackword()">屏蔽关键词…</div>
+    <div class="row" onclick="addBlackword()">屏蔽关键词（如：变了）</div>
     <div class="row" onclick="doBlockUser('${author}')">拉黑用户 ${author}</div>
-    <div class="row" onclick="doBlockGroup('${other}')">拉黑关注「${other}」的用户</div>
+    <div class="row" onclick="doBlockGroup('${other}')">拉黑所有关注「${other}」的人</div>
     <div class="row" onclick="doNotInterested('${title}')">不感兴趣（减少此类推荐）</div>
     <div class="row danger" onclick="unfollowTag('${tag}')">退关超话 ${tag}</div>
   </div></div>`);
@@ -568,6 +570,22 @@ function confirmUnblock(id){
     </div></div></div>`);
 }
 function doUnblock(id){S.blacklist=S.blacklist.filter(b=>b.id!==id);closeSheet();showFeed();toast("已解除屏蔽");}
+function addManual(){
+  window._mKind="超话";
+  app.insertAdjacentHTML("beforeend",`<div class="sheet-bg" onclick="if(event.target===this)this.remove()"><div class="sheet">
+    <h3>手动添加拉黑</h3><p>不用先刷到内容，直接输入名称即可预防性拉黑。</p>
+    <div class="chips" id="m-chips"><span class="chip sel" onclick="selMKind('超话')">拉黑超话</span><span class="chip" onclick="selMKind('用户')">拉黑用户</span></div>
+    <div class="field" style="margin-top:10px"><label id="m-label">超话名</label><input id="m-input" placeholder="例如：ABcp / 某个用户名"></div>
+    <div class="btn-row"><button class="btn secondary" onclick="closeSheet()">取消</button><button class="btn primary" onclick="doAddManual()">拉黑</button></div>
+  </div></div>`);
+}
+function selMKind(k){window._mKind=k;document.querySelectorAll("#m-chips .chip").forEach(el=>{el.classList.toggle("sel",el.textContent==="拉黑"+k);});const l=$("#m-label");if(l)l.textContent=k==="超话"?"超话名":"用户名";}
+function doAddManual(){
+  const i=$("#m-input");if(!i||!i.value.trim())return;
+  const v=i.value.trim();const k=window._mKind||"超话";
+  if(addBl({id:"b"+Date.now(),label:v,kind:k,target:v})){toast("已拉黑 "+k+"「"+v+"」");}
+  closeSheet();showMe();
+}
 function addBlackword(){
   app.insertAdjacentHTML("beforeend",`<div class="sheet-bg" onclick="if(event.target===this)this.remove()"><div class="sheet">
     <h3>添加屏蔽关键词</h3><p>超话内包含该关键词的帖子将不再出现（含转发内容）。例如屏蔽"咯噔文学"式的"变了""距离"等。</p>
