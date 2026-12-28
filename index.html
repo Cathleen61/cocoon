@@ -222,7 +222,6 @@ function feedCardsHtml(){
     const blocked=S.blacklist.some(b=>
       b.kind==="帖子"&&c.head===b.label ||
       b.kind==="用户"&&c.author===b.label ||
-      b.kind==="用户组"&&c.follows.includes(b.target) ||
       b.kind==="超话"&&c.follows.includes(b.target) ||
       b.kind==="关键词"&&(c.head.includes(b.label)||c.body.includes(b.label)));
     if(blocked||S.muted.includes(c.head))return "";
