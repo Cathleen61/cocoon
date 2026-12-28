@@ -351,12 +351,11 @@ function sendMsg(name){
 }
 function showMe(){
   S.nav="me";
-  const order=[["超话","拉黑的超话（其成员无法私信你）"],["用户","拉黑的用户"],["用户组","拉黑的用户组（按关注超话）"],["帖子","屏蔽的帖子"],["关键词","屏蔽的关键词"]];
+  const order=[["超话","拉黑的超话（其成员帖子不出现、无法私信你）"],["用户","拉黑的用户"],["帖子","屏蔽的帖子"],["关键词","屏蔽的关键词"]];
   let rows=order.map(([k,title])=>{
     const items=S.blacklist.filter(b=>b.kind===k);
     if(!items.length)return "";
     const r=items.map(b=>`<div class="listrow"><span style="font-weight:600">${b.label}</span>
-      ${b.kind==="用户组"?`<span style="color:var(--metadata);font-size:12px">共 3 人</span>`:""}
       <span style="margin-left:auto;color:var(--primary);cursor:pointer;white-space:nowrap" onclick="confirmUnblock('${b.id}')">解除</span></div>`).join("");
     return `<div class="section-title">${title}</div>${r}`;
   }).join("");
@@ -503,12 +502,13 @@ function showJoinDetail(name){
 /* ---------- T2 ---------- */
 function openMenu(tag,title,author){
   const c=S.feedCards.find(x=>x.head===title);
-  const other=(c?c.follows.find(f=>!S.followed.includes(f)):null)||(c?c.follows.filter(f=>f!==tag)[0]:null)||"ABcp";
+  const other=(c?c.follows.find(f=>!S.followed.includes(f)):null)||null;
+  const tagRow=other?`<div class="row" onclick="doBlockTag('${other}')">拉黑超话「${other}」</div>`:"";
   app.insertAdjacentHTML("beforeend",`<div class="sheet-bg" onclick="if(event.target===this)this.remove()"><div class="sheet">
     <div class="row" onclick="doBlockPost('${title}')">屏蔽该帖内容</div>
     <div class="row" onclick="addBlackword()">屏蔽关键词（如：变了）</div>
     <div class="row" onclick="doBlockUser('${author}')">拉黑用户 ${author}</div>
-    <div class="row" onclick="doBlockGroup('${other}')">拉黑所有关注「${other}」的人</div>
+    ${tagRow}
     <div class="row" onclick="doNotInterested('${title}')">不感兴趣（减少此类推荐）</div>
     <div class="row danger" onclick="unfollowTag('${tag}')">退关超话 ${tag}</div>
   </div></div>`);
@@ -560,9 +560,9 @@ function doBlockUser(author){
   if(!addBl({id:"b"+Date.now(),label:author,kind:"用户",target:author})){closeSheet();showFeed();return;}
   closeSheet();showFeed();toast("已拉黑用户 "+author);
 }
-function doBlockGroup(g){
-  if(!addBl({id:"b"+Date.now(),label:"关注「"+g+"」的用户",kind:"用户组",target:g})){closeSheet();showFeed();return;}
-  closeSheet();showFeed();toast("已拉黑关注「"+g+"」的用户");
+function doBlockTag(g){
+  if(!addBl({id:"b"+Date.now(),label:g,kind:"超话",target:g})){closeSheet();showFeed();return;}
+  closeSheet();showFeed();toast("已拉黑超话「"+g+"」：其成员的帖子不再出现，也无法私信你");
 }
 function doNotInterested(title){
   S.muted.push(title);
@@ -690,7 +690,7 @@ function goNav(n){
 /* ---------- wizard console ---------- */
 const wizMap={1:"s20",2:"s21",3:"s22",4:"s23",5:"s23b",6:"s24",7:"s25",8:"s26",9:"s27",0:"s28"};
 const wizNames={s20:"待机",s21:"聆听",s22:"处理",s23:"播报+结果",s23b:"refine后",s24:"澄清",s25:"无结果",s26:"回填表单",s27:"权限拒绝",s28:"静音"};
-document.getElementById("wizbtns").innerHTML=Object.entries(wizNames).map(([k,v])=>`<button onclick="showVoice('${k}')">${v}</button>`).join("")+`<button onclick="showFeed()">回信息流</button><button onclick="doBlockPost('深夜电台点歌楼')">屏蔽点歌楼帖</button><button onclick="doBlockUser('路人小A')">拉黑咯噔用户</button><button onclick="doBlockGroup('艺人B')">拉黑关注艺人B的用户</button><button onclick="addBlackword()">屏蔽关键词</button>`;
+document.getElementById("wizbtns").innerHTML=Object.entries(wizNames).map(([k,v])=>`<button onclick="showVoice('${k}')">${v}</button>`).join("")+`<button onclick="showFeed()">回信息流</button><button onclick="doBlockPost('深夜电台点歌楼')">屏蔽点歌楼帖</button><button onclick="doBlockUser('路人小A')">拉黑咯噔用户</button><button onclick="doBlockTag('艺人B')">拉黑超话艺人B</button><button onclick="addBlackword()">屏蔽关键词</button>`;
 document.addEventListener("keydown",e=>{
   if(e.target && (e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return; // 输入框内打字不触发 WOz 快捷键
   if(e.key>="0"&&e.key<="9"&&wizMap[Number(e.key)]){showVoice(wizMap[Number(e.key)]);}
