@@ -690,7 +690,7 @@ function goNav(n){
 /* ---------- wizard console ---------- */
 const wizMap={1:"s20",2:"s21",3:"s22",4:"s23",5:"s23b",6:"s24",7:"s25",8:"s26",9:"s27",0:"s28"};
 const wizNames={s20:"待机",s21:"聆听",s22:"处理",s23:"播报+结果",s23b:"refine后",s24:"澄清",s25:"无结果",s26:"回填表单",s27:"权限拒绝",s28:"静音"};
-document.getElementById("wizbtns").innerHTML=Object.entries(wizNames).map(([k,v])=>`<button onclick="showVoice('${k}')">${v}</button>`).join("")+`<button onclick="showFeed()">回信息流</button><button onclick="doBlockPost('有没有人觉得他变了？')">屏蔽咯噔帖</button><button onclick="doBlockUser('路人小A')">拉黑咯噔用户</button><button onclick="doBlockGroup('艺人B')">拉黑关注艺人B的用户</button><button onclick="addBlackword()">屏蔽关键词</button>`;
+document.getElementById("wizbtns").innerHTML=Object.entries(wizNames).map(([k,v])=>`<button onclick="showVoice('${k}')">${v}</button>`).join("")+`<button onclick="showFeed()">回信息流</button><button onclick="doBlockPost('深夜电台点歌楼')">屏蔽点歌楼帖</button><button onclick="doBlockUser('路人小A')">拉黑咯噔用户</button><button onclick="doBlockGroup('艺人B')">拉黑关注艺人B的用户</button><button onclick="addBlackword()">屏蔽关键词</button>`;
 document.addEventListener("keydown",e=>{
   if(e.target && (e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return; // 输入框内打字不触发 WOz 快捷键
   if(e.key>="0"&&e.key<="9"&&wizMap[Number(e.key)]){showVoice(wizMap[Number(e.key)]);}
