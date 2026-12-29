@@ -180,6 +180,7 @@ const S={
   ],
   myApplications:[],   // 提交的活动申请（审核中）
   blacklist:[{id:"b0",label:"ABcp",kind:"超话",target:"ABcp"}],   // 拉黑的超话：成员无法私信
+  lastBlockAt:0,
   muted:[],       // 不感兴趣（整帖隐藏，不进黑名单）
   draft:{type:"应援集资",stag:"BAcp",name:"",count:"",amount:"",cond:"关注≥3天",scope:"仅本社群",repost:false},
   published:null,
@@ -243,6 +244,7 @@ function showAuthor(author){
 }
 function blackNotice(){
   if(!S.blacklist.length)return "";
+  if(Date.now()-S.lastBlockAt>10000)return "";
   const b=S.blacklist[S.blacklist.length-1];
   return `<div class="notice"><span>已屏蔽 ${b.label} · 相关条目不再显示</span>
     <span class="undo" onclick="undoBlock('${b.id}')">撤销</span>
@@ -549,7 +551,10 @@ function doPost(){
 function addBl(entry){
   const dup=S.blacklist.some(b=>(b.kind===entry.kind&&b.label===entry.label)||(b.kind===entry.kind&&b.target===entry.target&&entry.target!==""));
   if(dup){toast("该对象已在黑名单中，无需重复操作",4000);return false;}
-  S.blacklist.push(entry);return true;
+  S.blacklist.push(entry);
+  S.lastBlockAt=Date.now();
+  setTimeout(()=>{if(Date.now()-S.lastBlockAt>=9900){showFeed();}},10050);
+  return true;
 }
 function doBlockPost(title){
   if(!addBl({id:"b"+Date.now(),label:title,kind:"帖子",target:title})){closeSheet();showFeed();return;}
